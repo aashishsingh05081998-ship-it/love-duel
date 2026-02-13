@@ -1,0 +1,493 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="utf-8" /&gt;</p>
+<p class="p1">&lt;meta name="viewport" content="width=device-width,initial-scale=1" /&gt;</p>
+<p class="p1">&lt;title&gt;Love Duel — Playable Prototype&lt;/title&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>html,body { height:100%; margin:0; font-family:Inter,Arial,Helvetica,sans-serif; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>body { overflow:hidden; background:#0b0b0f; color:#fff; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#canvas-container { width:100%; height:100%; position:relative; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Top UI */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#ui {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position:absolute; left:12px; top:12px; z-index:30; user-select:none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>display:flex; gap:18px; align-items:flex-start;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.panel { background:rgba(0,0,0,0.45); padding:8px 10px; border-radius:10px; backdrop-filter: blur(4px); }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.label { font-size:13px; margin-bottom:6px; color:#ddd; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.bar { width:180px; height:16px; background:#222; border-radius:9px; overflow:hidden; box-shadow:inset 0 -2px 6px rgba(0,0,0,0.6); }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.fill { height:100%; transition:width 120ms linear; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Center modal for proposal */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#modal {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background:linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.75));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#card {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>width: min(560px,92%); background:linear-gradient(135deg,#111 0%, #171717 100%); border-radius:14px; padding:20px; text-align:center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 2px 4px rgba(255,255,255,0.02) inset;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>color:#fff;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#card h1 { margin:0 0 8px; font-size:22px; letter-spacing:0.2px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#card p { margin:8px 0 18px; color:#d8d8d8; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btn { display:inline-block; margin:6px; padding:10px 18px; border-radius:8px; cursor:pointer; font-weight:600; border:0; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btn-yes { background:linear-gradient(90deg,#ff5b9a,#ff8bb2); color:#fff; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btn-no<span class="Apple-converted-space">  </span>{ background:#2e2e2e; color:#ddd; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* Mobile controls */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#touch-controls { position:absolute; bottom:16px; left:0; right:0; display:flex; justify-content:space-between; padding:0 16px; z-index:40; pointer-events:none; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.side { width:45%; display:flex; gap:10px; align-items:center; pointer-events:auto; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dpad { width:120px; height:120px; background:rgba(255,255,255,0.04); border-radius:14px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:10px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dbtn { display:flex; align-items:center; justify-content:center; font-size:14px; color:#fff; border-radius:8px; opacity:0.9; user-select:none; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dpad .center { background:transparent; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.attack-btn, .ultimate-btn { min-width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.attack-btn { background:linear-gradient(90deg,#ff6b6b,#ff9b9b); color:#fff; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ultimate-btn { background:linear-gradient(90deg,#6bd3ff,#81b6ff); color:#012; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* small helper text */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#hint { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); z-index:40; font-size:12px; color:#ccc; background:rgba(0,0,0,0.35); padding:6px 10px; border-radius:8px; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>/* winner overlay */</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#overlay-win { position:absolute; inset:0; display:none; z-index:70; align-items:center; justify-content:center; pointer-events:none; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#win-card { background:rgba(0,0,0,0.6); padding:18px 22px; border-radius:12px; color:#fff; transform:translateY(0); transition:transform 300ms ease; text-align:center; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#win-card h2 { margin:0 0 8px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#restart { margin-top:12px; padding:8px 14px; border-radius:8px; border:0; cursor:pointer; background:#ff6b6b; color:#fff; font-weight:700; }</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1">&lt;div id="canvas-container"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="ui" class="panel"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label"&gt;You&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bar"&gt;&lt;div id="p1hp" class="fill" style="background:#00ffcc;width:100%"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="height:6px"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label"&gt;Love Energy&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bar"&gt;&lt;div id="p1love" class="fill" style="background:linear-gradient(90deg,#ffd1dc,#ff6b9b);width:0%"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="width:12px"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label"&gt;GF&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bar"&gt;&lt;div id="p2hp" class="fill" style="background:#ff66cc;width:100%"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="height:6px"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label"&gt;Love Energy&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bar"&gt;&lt;div id="p2love" class="fill" style="background:linear-gradient(90deg,#ffd1dc,#ff6b9b);width:0%"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="modal"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h1&gt;Will you be my girlfriend?&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p&gt;Say "Yes" to start a cute duel. If you say "No", we will politely bow out.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-yes" id="yesBtn"&gt;Yes&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-no" id="noBtn"&gt;No&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p style="font-size:12px;color:#cfcfcf;margin-top:12px;"&gt;(You can replay anytime.)&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="overlay-win"&gt;&lt;div id="win-card"&gt;&lt;h2 id="win-text"&gt;&lt;/h2&gt;&lt;button id="restart"&gt;Play Again&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="hint"&gt;Controls — Player1: W A S D + F (Attack) + R (Ultimate). Player2: Arrows + L (Attack) + P (Ultimate).&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- touch controls --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="touch-controls"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="side" id="left-controls"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="dpad" id="p1dpad"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="w"&gt;↑&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="arrowup" style="display:none"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="a"&gt;←&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn center"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="d"&gt;→&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="s"&gt;↓&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" style="display:none"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display:flex; flex-direction:column; gap:8px; margin-left:8px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="attack-btn" id="p1-attack"&gt;F&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ultimate-btn" id="p1-ult"&gt;R&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="side" id="right-controls" style="justify-content:flex-end;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display:flex; flex-direction:column; gap:8px; margin-right:8px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="attack-btn" id="p2-attack"&gt;L&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ultimate-btn" id="p2-ult"&gt;P&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="dpad" id="p2dpad" style="width:120px;height:120px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="arrowup"&gt;↑&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" style="display:none"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="arrowleft"&gt;←&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn center"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="arrowright"&gt;→&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" data-key="arrowdown"&gt;↓&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dbtn" style="display:none"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- three.js --&gt;</p>
+<p class="p1">&lt;script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">/* -------------- Setup -------------- */</p>
+<p class="p1">const container = document.getElementById('canvas-container');</p>
+<p class="p1">const scene = new THREE.Scene();</p>
+<p class="p1">scene.background = new THREE.Color(0x0c0c10);</p>
+<p class="p2"><br></p>
+<p class="p1">const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 1000);</p>
+<p class="p1">camera.position.set(0, 14, 26);</p>
+<p class="p1">camera.lookAt(0,0,0);</p>
+<p class="p2"><br></p>
+<p class="p1">const renderer = new THREE.WebGLRenderer({antialias:true});</p>
+<p class="p1">renderer.setPixelRatio(window.devicePixelRatio || 1);</p>
+<p class="p1">renderer.setSize(innerWidth, innerHeight);</p>
+<p class="p1">container.appendChild(renderer.domElement);</p>
+<p class="p2"><br></p>
+<p class="p1">/* lights */</p>
+<p class="p1">scene.add(new THREE.AmbientLight(0x444444));</p>
+<p class="p1">const dir = new THREE.DirectionalLight(0xffffff, 0.95);</p>
+<p class="p1">dir.position.set(8,20,10);</p>
+<p class="p1">scene.add(dir);</p>
+<p class="p2"><br></p>
+<p class="p1">/* ground */</p>
+<p class="p1">const ground = new THREE.Mesh(</p>
+<p class="p1"><span class="Apple-converted-space">  </span>new THREE.PlaneGeometry(80,80),</p>
+<p class="p1"><span class="Apple-converted-space">  </span>new THREE.MeshStandardMaterial({color:0x242428})</p>
+<p class="p1">);</p>
+<p class="p1">ground.rotation.x = -Math.PI/2;</p>
+<p class="p1">scene.add(ground);</p>
+<p class="p2"><br></p>
+<p class="p1">/* arena rim */</p>
+<p class="p1">const rimGeo = new THREE.RingGeometry(14.5, 15, 64);</p>
+<p class="p1">const rim = new THREE.Mesh(rimGeo, new THREE.MeshBasicMaterial({color:0x151518, side:THREE.DoubleSide}));</p>
+<p class="p1">rim.rotation.x = -Math.PI/2;</p>
+<p class="p1">rim.position.y = 0.01;</p>
+<p class="p1">scene.add(rim);</p>
+<p class="p2"><br></p>
+<p class="p1">/* simple "avatars" — stylized, gender-indicative shapes */</p>
+<p class="p1">function makeAvatar(type, xColor) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const g = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// body</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.9, 1.2, 4, 8),</p>
+<p class="p1"><span class="Apple-converted-space">    </span>new THREE.MeshStandardMaterial({color:xColor}));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>body.position.y = 1.4;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>g.add(body);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// head</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const head = new THREE.Mesh(new THREE.SphereGeometry(0.6,16,16),</p>
+<p class="p1"><span class="Apple-converted-space">    </span>new THREE.MeshStandardMaterial({color:0xffe0d6}));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>head.position.y = 2.6;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>g.add(head);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// small accessory to distinguish female/male</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(type === 'female') {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const skirt = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.9, 16),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>new THREE.MeshStandardMaterial({color:0xff88b0}));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>skirt.position.y = 0.2;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>skirt.rotation.x = Math.PI;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>g.add(skirt);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,0.2,16),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>new THREE.MeshStandardMaterial({color:0x0a84ff}));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cap.position.y = 3.0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>g.add(cap);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>scene.add(g);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return g;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">const player1 = makeAvatar('male', 0x00ffcc);</p>
+<p class="p1">player1.position.set(-6,0,0);</p>
+<p class="p1">const player2 = makeAvatar('female', 0xff66cc);</p>
+<p class="p1">player2.position.set(6,0,0);</p>
+<p class="p2"><br></p>
+<p class="p1">/* state */</p>
+<p class="p1">let p1HP = 100, p2HP = 100;</p>
+<p class="p1">let p1Love = 0, p2Love = 0;</p>
+<p class="p1">let p1CD = 0, p2CD = 0;</p>
+<p class="p1">let running = false;</p>
+<p class="p1">let gameOver = false;</p>
+<p class="p2"><br></p>
+<p class="p1">/* helpers */</p>
+<p class="p1">const keys = {};</p>
+<p class="p1">addEventListener('keydown', e =&gt; { keys[e.key.toLowerCase()] = true; });</p>
+<p class="p1">addEventListener('keyup', e =&gt; { keys[e.key.toLowerCase()] = false; });</p>
+<p class="p2"><br></p>
+<p class="p1">function distance(a,b) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return a.position.distanceTo(b.position);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* UI references */</p>
+<p class="p1">const p1hpEl = document.getElementById('p1hp');</p>
+<p class="p1">const p2hpEl = document.getElementById('p2hp');</p>
+<p class="p1">const p1loveEl = document.getElementById('p1love');</p>
+<p class="p1">const p2loveEl = document.getElementById('p2love');</p>
+<p class="p1">const overlayWin = document.getElementById('overlay-win');</p>
+<p class="p1">const winText = document.getElementById('win-text');</p>
+<p class="p1">const restartBtn = document.getElementById('restart');</p>
+<p class="p2"><br></p>
+<p class="p1">/* modal actions */</p>
+<p class="p1">document.getElementById('yesBtn').addEventListener('click', ()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('modal').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>startGame();</p>
+<p class="p1">});</p>
+<p class="p1">document.getElementById('noBtn').addEventListener('click', ()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const card = document.getElementById('card');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>card.querySelector('h1').innerText = "Oh — that's okay.";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>card.querySelector('p').innerText = "No pressure. You can try again when you're ready.";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('noBtn').innerText = "Try again";</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">/* touch controls wiring */</p>
+<p class="p1">function bindTouchButtons() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// dpad buttons</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll('.dpad .dbtn[data-key]').forEach(btn=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const key = btn.dataset.key;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>btn.addEventListener('touchstart', e=&gt;{ e.preventDefault(); keys[key] = true; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>btn.addEventListener('touchend', e=&gt;{ e.preventDefault(); keys[key] = false; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>btn.addEventListener('mousedown', e=&gt;{ keys[key] = true; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>btn.addEventListener('mouseup', e=&gt;{ keys[key] = false; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>btn.addEventListener('mouseleave', e=&gt;{ keys[key] = false; });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// attack/ult buttons</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p1-attack').addEventListener('touchstart', e=&gt;{ e.preventDefault(); keys['f'] = true; });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p1-attack').addEventListener('touchend', e=&gt;{ e.preventDefault(); keys['f'] = false; });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p1-attack').addEventListener('mousedown', e=&gt;{ keys['f'] = true; });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p1-attack').addEventListener('mouseup', e=&gt;{ keys['f'] = false; });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p2-attack').addEventListener('touchstart', e=&gt;{ e.preventDefault(); keys['l'] = true; });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p2-attack').addEventListener('touchend', e=&gt;{ e.preventDefault(); keys['l'] = false; });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p2-attack').addEventListener('mousedown', e=&gt;{ keys['l'] = true; });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p2-attack').addEventListener('mouseup', e=&gt;{ keys['l'] = false; });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p1-ult').addEventListener('click', ()=&gt;{ keys['r']=true; setTimeout(()=&gt;keys['r']=false,80); });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('p2-ult').addEventListener('click', ()=&gt;{ keys['p']=true; setTimeout(()=&gt;keys['p']=false,80); });</p>
+<p class="p1">}</p>
+<p class="p1">bindTouchButtons();</p>
+<p class="p2"><br></p>
+<p class="p1">/* attack functions */</p>
+<p class="p1">function performAttack(attacker, defender, isP1){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if((isP1 &amp;&amp; p1CD&gt;0) || (!isP1 &amp;&amp; p2CD&gt;0)) return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const range = 3.0;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(distance(attacker, defender) &lt;= range) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(isP1){ p2HP = Math.max(0, p2HP - 10); p1Love = Math.min(100, p1Love + 8); defender.position.x += 0.8; p1CD = 22; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>else { p1HP = Math.max(0, p1HP - 10); p2Love = Math.min(100, p2Love + 8); defender.position.x -= 0.8; p2CD = 22; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// small flash</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const flash = new THREE.PointLight(0xff88aa, 1.2, 8);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>flash.position.copy(defender.position).y += 1.2;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>scene.add(flash);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTimeout(()=&gt;scene.remove(flash),120);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ultimate attack */</p>
+<p class="p1">function ultimateAttack(attacker, defender, isP1){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// check enough energy</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(isP1 &amp;&amp; p1Love &lt; 100) return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!isP1 &amp;&amp; p2Love &lt; 100) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// spend</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(isP1) p1Love = 0; else p2Love = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// create heart projectile</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const heart = new THREE.Mesh(new THREE.SphereGeometry(0.9,16,16),</p>
+<p class="p1"><span class="Apple-converted-space">    </span>new THREE.MeshStandardMaterial({emissive:0xff5b8a, emissiveIntensity:0.9, color:0xff3366}));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>heart.position.copy(attacker.position);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>heart.position.y += 1.4;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>scene.add(heart);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const dir = new THREE.Vector3().subVectors(defender.position, attacker.position).normalize();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>let steps = 0;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const fly = ()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(steps &gt; 80) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.remove(heart);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// heavy knockback &amp; damage</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(isP1){ p2HP = Math.max(0, p2HP - 28); defender.position.add(dir.clone().multiplyScalar(4)); }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else { p1HP = Math.max(0, p1HP - 28); defender.position.sub(dir.clone().multiplyScalar(4)); }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// camera shake</p>
+<p class="p1"><span class="Apple-converted-space">      </span>shakeCamera();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>heart.position.add(dir.clone().multiplyScalar(0.4 + steps*0.01));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>steps++;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>requestAnimationFrame(fly);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>fly();</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* camera shake */</p>
+<p class="p1">let shakeMagnitude = 0;</p>
+<p class="p1">function shakeCamera(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>shakeMagnitude = 0.8;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>setTimeout(()=&gt;{ shakeMagnitude = 0; }, 300);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* main update loop */</p>
+<p class="p1">function update() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!running || gameOver) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// movement speed</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const sp = 0.26;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['w']) player1.position.z -= sp;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['s']) player1.position.z += sp;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['a']) player1.position.x -= sp;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['d']) player1.position.x += sp;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['arrowup']) player2.position.z -= sp;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['arrowdown']) player2.position.z += sp;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['arrowleft']) player2.position.x -= sp;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['arrowright']) player2.position.x += sp;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// natural love energy gain by moving slightly</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(Math.abs(player1.position.x - player2.position.x) &gt; 0) p1Love = Math.min(100, p1Love + 0.02);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(Math.abs(player2.position.x - player1.position.x) &gt; 0) p2Love = Math.min(100, p2Love + 0.02);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// attacks</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['f']) { performAttack(player1, player2, true); }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['l']) { performAttack(player2, player1, false); }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ultimate triggers</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['r']) { ultimateAttack(player1, player2, true); keys['r'] = false; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(keys['p']) { ultimateAttack(player2, player1, false); keys['p'] = false; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// cooldown tick</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(p1CD&gt;0) p1CD--;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(p2CD&gt;0) p2CD--;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// update UI</p>
+<p class="p1"><span class="Apple-converted-space">  </span>p1hpEl.style.width = Math.max(0, p1HP) + '%';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>p2hpEl.style.width = Math.max(0, p2HP) + '%';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>p1loveEl.style.width = Math.max(0, Math.floor(p1Love)) + '%';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>p2loveEl.style.width = Math.max(0, Math.floor(p2Love)) + '%';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// keep players inside arena bounds</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const clamp = (v,min,max)=&gt; Math.max(min, Math.min(max, v));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>player1.position.x = clamp(player1.position.x, -14, 14);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>player1.position.z = clamp(player1.position.z, -12, 12);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>player2.position.x = clamp(player2.position.x, -14, 14);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>player2.position.z = clamp(player2.position.z, -12, 12);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// simple facing toward each other</p>
+<p class="p1"><span class="Apple-converted-space">  </span>player1.lookAt(player2.position.x, player2.position.y + 1.2, player2.position.z);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>player2.lookAt(player1.position.x, player1.position.y + 1.2, player1.position.z);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// check end</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(p1HP &lt;= 0 || p2HP &lt;= 0) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gameOver = true;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>running = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showWinner(p1HP &gt; 0 ? 'You Win ❤️' : 'GF Wins 💖');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* camera follow winner */</p>
+<p class="p1">function followWinner(winner) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>overlayWin.style.display = 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// keep camera orbiting winner</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let angle = 0;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>function orbit(){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(!gameOver) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>angle += 0.01;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const dist = 12;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const targetPos = new THREE.Vector3(</p>
+<p class="p1"><span class="Apple-converted-space">      </span>winner.position.x + Math.cos(angle) * dist,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>winner.position.y + 8,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>winner.position.z + Math.sin(angle) * dist</p>
+<p class="p1"><span class="Apple-converted-space">    </span>);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>camera.position.lerp(targetPos, 0.06);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>camera.lookAt(winner.position.x, winner.position.y + 1.2, winner.position.z);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>requestAnimationFrame(orbit);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>orbit();</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* winner UI */</p>
+<p class="p1">function showWinner(text) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>winText.innerText = text;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('overlay-win').style.display = 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// small visual: fade loser</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(p1HP &lt;= 0) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// p1 lost: dim p1</p>
+<p class="p1"><span class="Apple-converted-space">    </span>player1.traverse(c=&gt;{ if(c.material) c.material.opacity = 0.2; if(c.material) c.material.transparent = true; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>followWinner(player2);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>player2.traverse(c=&gt;{ if(c.material) c.material.opacity = 0.2; if(c.material) c.material.transparent = true; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>followWinner(player1);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* restart */</p>
+<p class="p1">restartBtn.addEventListener('click', ()=&gt;{ location.reload(); });</p>
+<p class="p2"><br></p>
+<p class="p1">/* render loop */</p>
+<p class="p1">function animate() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>requestAnimationFrame(animate);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// small camera shake</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(shakeMagnitude &gt; 0.001) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>camera.position.x += (Math.random()-0.5) * shakeMagnitude;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>camera.position.y += (Math.random()-0.5) * shakeMagnitude * 0.3;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>camera.position.z += (Math.random()-0.5) * shakeMagnitude;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>shakeMagnitude *= 0.9;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>update();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>renderer.render(scene, camera);</p>
+<p class="p1">}</p>
+<p class="p1">animate();</p>
+<p class="p2"><br></p>
+<p class="p1">/* start game */</p>
+<p class="p1">function startGame(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>running = true;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>gameOver = false;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ensure mobile controls visible on touch devices (CSS already present)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// small camera initial placement</p>
+<p class="p1"><span class="Apple-converted-space">  </span>camera.position.set(0,14,26);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>camera.lookAt(0,0,0);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* responsive */</p>
+<p class="p1">addEventListener('resize', ()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>camera.aspect = innerWidth/innerHeight;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>camera.updateProjectionMatrix();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>renderer.setSize(innerWidth, innerHeight);</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">/* make touch controls visible only on small screens */</p>
+<p class="p1">function adaptControlsVisibility(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const tc = document.getElementById('touch-controls');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(window.innerWidth &lt; 900) tc.style.display = 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else tc.style.display = 'none';</p>
+<p class="p1">}</p>
+<p class="p1">adaptControlsVisibility();</p>
+<p class="p1">addEventListener('resize', adaptControlsVisibility);</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
